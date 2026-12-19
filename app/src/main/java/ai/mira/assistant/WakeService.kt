@@ -72,8 +72,8 @@ class WakeService : Service() {
                         rec = Recognizer(loadedModel, 16000f)
                     } else if (!waiting && phrase.isNotBlank()) {
                         sendBroadcast(Intent(ACTION_COMMAND).setPackage(packageName).putExtra(EXTRA_TEXT, phrase))
-                        rec.close()
-                        rec = Recognizer(model, 16000f, "[\"мира\",\"мирочка\",\"миро\",\"[unk]\"]")
+                        currentRecognizer.close()
+                        rec = Recognizer(loadedModel, 16000f, "[\"мира\",\"мирочка\",\"миро\",\"[unk]\"]")
                         waiting = true
                     }
                 }
