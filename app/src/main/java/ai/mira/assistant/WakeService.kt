@@ -50,7 +50,8 @@ class WakeService : Service() {
                     }
                 } }
             }
-            model = Model(dir.absolutePath)
+            val loadedModel = Model(dir.absolutePath)
+            model = loadedModel
             val min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             audio = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 8192))
             val a = audio!!
@@ -62,12 +63,13 @@ class WakeService : Service() {
             while (isActive) {
                 val n = a.read(buf, 0, buf.size)
                 if (n <= 0) continue
-                if (rec.acceptWaveForm(buf, n)) {
-                    val phrase = JSONObject(rec.result).optString("text").lowercase()
+                val currentRecognizer = rec ?: continue
+                if (currentRecognizer.acceptWaveForm(buf, n)) {
+                    val phrase = JSONObject(currentRecognizer.result).optString("text").lowercase()
                     if (waiting && (phrase.contains("мира") || phrase.contains("мирочка"))) {
                         waiting = false
                         rec.close()
-                        rec = Recognizer(model, 16000f)
+                        rec = Recognizer(loadedModel, 16000f)
                     } else if (!waiting && phrase.isNotBlank()) {
                         sendBroadcast(Intent(ACTION_COMMAND).setPackage(packageName).putExtra(EXTRA_TEXT, phrase))
                         rec.close()
