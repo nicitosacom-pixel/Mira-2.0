@@ -8,7 +8,7 @@ internal object AgentRouter {
         val normalized = text.trim().lowercase()
         return when {
             normalized.isEmpty() -> "Главный агент"
-            listOf("код", "программ", "ошибк", "android").any(normalized::contains) -> "Разработчик"
+            listOf("код", "программ", "ошибк", "android").any { keyword -> normalized.contains(keyword) } -> "Разработчик"
             listOf("найди", "поищи", "интернет", "новости").any(normalized::contains) -> "Поиск"
             listOf("план", "напомни", "расписан").any(normalized::contains) -> "Планировщик"
             listOf("переведи", "перевод", "напиши").any(normalized::contains) -> "Коммуникации"
