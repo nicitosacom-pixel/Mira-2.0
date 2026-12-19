@@ -58,7 +58,7 @@ class WakeService : Service() {
             check(a.state == AudioRecord.STATE_INITIALIZED) { "Не удалось открыть микрофон" }
             a.startRecording()
             var waiting = true
-            rec = Recognizer(model, 16000f, "[\"мира\",\"мирочка\",\"миро\",\"[unk]\"]")
+            rec = Recognizer(loadedModel, 16000f, "[\"мира\",\"мирочка\",\"миро\",\"[unk]\"]")
             val buf = ByteArray(4096)
             while (isActive) {
                 val n = a.read(buf, 0, buf.size)
@@ -68,7 +68,7 @@ class WakeService : Service() {
                     val phrase = JSONObject(currentRecognizer.result).optString("text").lowercase()
                     if (waiting && (phrase.contains("мира") || phrase.contains("мирочка"))) {
                         waiting = false
-                        rec.close()
+                        currentRecognizer.close()
                         rec = Recognizer(loadedModel, 16000f)
                     } else if (!waiting && phrase.isNotBlank()) {
                         sendBroadcast(Intent(ACTION_COMMAND).setPackage(packageName).putExtra(EXTRA_TEXT, phrase))
