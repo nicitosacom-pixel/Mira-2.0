@@ -9,10 +9,10 @@ internal object AgentRouter {
         return when {
             normalized.isEmpty() -> "Главный агент"
             listOf("код", "программ", "ошибк", "android").any { keyword -> normalized.contains(keyword) } -> "Разработчик"
-            listOf("найди", "поищи", "интернет", "новости").any(normalized::contains) -> "Поиск"
-            listOf("план", "напомни", "расписан").any(normalized::contains) -> "Планировщик"
-            listOf("переведи", "перевод", "напиши").any(normalized::contains) -> "Коммуникации"
-            listOf("анализ", "сравни", "документ").any(normalized::contains) -> "Аналитик"
+            listOf("найди", "поищи", "интернет", "новости").any { keyword -> normalized.contains(keyword) } -> "Поиск"
+            listOf("план", "напомни", "расписан").any { keyword -> normalized.contains(keyword) } -> "Планировщик"
+            listOf("переведи", "перевод", "напиши").any { keyword -> normalized.contains(keyword) } -> "Коммуникации"
+            listOf("анализ", "сравни", "документ").any { keyword -> normalized.contains(keyword) } -> "Аналитик"
             else -> "Главный агент"
         }
     }
