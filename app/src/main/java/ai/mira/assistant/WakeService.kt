@@ -110,8 +110,9 @@ class WakeService : Service() {
         var loadedModel: Model? = null
         var recorder: AudioRecord? = null
         try {
-            loadedModel = loadModel()
-            model = loadedModel
+            val activeModel = loadModel()
+            loadedModel = activeModel
+            model = activeModel
 
             val minBuffer = AudioRecord.getMinBufferSize(
                 16000,
@@ -120,24 +121,25 @@ class WakeService : Service() {
             )
             check(minBuffer > 0) { "Устройство не поддерживает запись аудио 16 кГц" }
             val bufferSize = maxOf(minBuffer, 8192)
-            recorder = AudioRecord(
+            val activeRecorder = AudioRecord(
                 MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 16000,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
                 bufferSize
             )
-            audio = recorder
-            check(recorder.state == AudioRecord.STATE_INITIALIZED) { "Не удалось открыть микрофон" }
-            recorder.startRecording()
+            recorder = activeRecorder
+            audio = activeRecorder
+            check(activeRecorder.state == AudioRecord.STATE_INITIALIZED) { "Не удалось открыть микрофон" }
+            activeRecorder.startRecording()
 
             var waitingForWakeWord = true
             val wakeGrammar = "[\\"мира\\",\\"мирочка\\",\\"миро\\",\\"[unk]\\"]"
-            recognizer = Recognizer(loadedModel, 16000f, wakeGrammar)
+            recognizer = Recognizer(activeModel, 16000f, wakeGrammar)
             val buffer = ByteArray(4096)
 
             while (currentCoroutineContext().isActive) {
-                val count = recorder.read(buffer, 0, buffer.size)
+                val count = activeRecorder.read(buffer, 0, buffer.size)
                 if (count == AudioRecord.ERROR_DEAD_OBJECT) {
                     error("Аудиоустройство отключилось")
                 }
@@ -157,7 +159,7 @@ class WakeService : Service() {
                     ) {
                         waitingForWakeWord = false
                         current.close()
-                        recognizer = Recognizer(loadedModel, 16000f)
+                        recognizer = Recognizer(activeModel, 16000f)
                     } else if (!waitingForWakeWord && phrase.isNotBlank()) {
                         sendBroadcast(
                             Intent(ACTION_COMMAND)
@@ -165,7 +167,7 @@ class WakeService : Service() {
                                 .putExtra(EXTRA_TEXT, phrase)
                         )
                         current.close()
-                        recognizer = Recognizer(loadedModel, 16000f, wakeGrammar)
+                        recognizer = Recognizer(activeModel, 16000f, wakeGrammar)
                         waitingForWakeWord = true
                     }
                 }
