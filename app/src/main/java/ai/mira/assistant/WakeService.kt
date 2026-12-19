@@ -134,7 +134,7 @@ class WakeService : Service() {
             activeRecorder.startRecording()
 
             var waitingForWakeWord = true
-            val wakeGrammar = "[\\"мира\\",\\"мирочка\\",\\"миро\\",\\"[unk]\\"]"
+            val wakeGrammar = """["мира","мирочка","миро","[unk]"]"""
             recognizer = Recognizer(activeModel, 16000f, wakeGrammar)
             val buffer = ByteArray(4096)
 
